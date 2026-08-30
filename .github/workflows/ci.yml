@@ -1,29 +1,62 @@
-name: CI Demo
+name: Data CI - Manual Pipeline
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "Ambiente objetivo"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - test
+          - prod
+
+      run_validation:
+        description: "Ejecutar validación de datos simulada"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  validate:
+    name: Validate data pipeline
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show event
+      - name: Show execution context
         run: |
           echo "Event: ${{ github.event_name }}"
-
-      - name: Show branch
-        run: |
           echo "Branch: ${{ github.ref_name }}"
+          echo "Selected environment: ${{ inputs.environment }}"
+          echo "Run validation: ${{ inputs.run_validation }}"
 
-      - name: List files
-        run: ls -la
+      - name: Validate repository layout
+        run: |
+          test -f README.md
+          test -d .github/workflows
+          echo "Repository structure is valid."
+
+      - name: Simulate data validation
+        if: ${{ inputs.run_validation }}
+        run: |
+          echo "Checking required data-quality rules..."
+          echo "Rule 1: source file exists"
+          echo "Rule 2: records have no null primary key"
+          echo "Rule 3: output schema matches expectation"
+          echo "Data validation passed for ${{ inputs.environment }}."
