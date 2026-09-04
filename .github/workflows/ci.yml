@@ -38,6 +38,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+ 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Show execution context
         run: |
@@ -52,11 +57,6 @@ jobs:
           test -d .github/workflows
           echo "Repository structure is valid."
 
-      - name: Simulate data validation
+      - name: Validate customer data
         if: ${{ inputs.run_validation }}
-        run: |
-          echo "Checking required data-quality rules..."
-          echo "Rule 1: source file exists"
-          echo "Rule 2: records have no null primary key"
-          echo "Rule 3: output schema matches expectation"
-          echo "Data validation passed for ${{ inputs.environment }}."
+        run: python scripts/validate_customers.py
